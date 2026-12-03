@@ -28,8 +28,21 @@ const PLANES: Record<string, string> = {
   premium: 'Premium',
 };
 
-const clp = (n: number) =>
-  new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
+const USD_MAP: Record<number, number> = {
+  9990: 12,
+  19990: 22,
+  29990: 32,
+  34990: 38,
+  39990: 42,
+  49990: 52,
+  59990: 62,
+  69990: 72,
+};
+
+const formatMoneda = (n: number, cur: 'CLP' | 'USD') =>
+  cur === 'USD'
+    ? `$${USD_MAP[n] ?? Math.max(10, Math.round(n / 900))} USD`
+    : new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
 
 const WaIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden="true">
@@ -41,7 +54,22 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
   const [evento, setEvento] = useState('todos');
   const [index, setIndex] = useState(0);
   const [activo, setActivo] = useState<Item | null>(null);
+  const [currency, setCurrency] = useState<'CLP' | 'USD'>('CLP');
   const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const read = () => {
+      const c = document.documentElement.dataset.currency;
+      if (c === 'USD' || c === 'CLP') setCurrency(c);
+    };
+    read();
+    const onChange = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail === 'USD' || detail === 'CLP') setCurrency(detail);
+    };
+    window.addEventListener('currencychange', onChange);
+    return () => window.removeEventListener('currencychange', onChange);
+  }, []);
 
   const eventosDisponibles = useMemo(
     () => ['todos', ...Array.from(new Set(items.map((i) => i.evento)))],
@@ -101,7 +129,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
   };
 
   const wa = (i: Item) =>
-    `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola, quiero encargar el diseño "${i.titulo}" (${clp(i.precio)})`)}`;
+    `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola, quiero encargar el diseño "${i.titulo}" (${formatMoneda(i.precio, currency)})`)}`;
 
   const isCutout = (img?: string) => Boolean(img?.startsWith('/demos/'));
 
@@ -222,7 +250,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="truncate font-display text-2xl leading-tight text-charcoal-900">{item.titulo}</h3>
                     <span className="shrink-0 font-mono text-base font-medium text-indigo-900 num">
-                      {clp(item.precio)}
+                      {formatMoneda(item.precio, currency)}
                     </span>
                   </div>
                   <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-charcoal-600">{item.descripcion}</p>
@@ -329,7 +357,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-charcoal-900/10 pt-4">
-                <span className="font-mono text-xl font-medium text-charcoal-900 num">{clp(activo.precio)}</span>
+                <span className="font-mono text-xl font-medium text-charcoal-900 num">{formatMoneda(activo.precio, currency)}</span>
                 <div className="flex gap-2">
                   <a href={`/demos/${activo.slug}/`} target="_blank" rel="noopener" className="btn-ghost h-9 px-3 text-xs">
                     Ver demo
