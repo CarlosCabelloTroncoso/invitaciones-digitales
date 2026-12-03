@@ -1,0 +1,129 @@
+---
+import { clp, SITE, waLink } from '@/config';
+
+interface Props {
+  titulo: string;
+  precio: number;
+  fechaISO: string;
+  fechaTxt: string;
+  gcalUrl: string;
+}
+const { titulo, precio, fechaISO, fechaTxt, gcalUrl } = Astro.props;
+const pedirUrl = waLink(`Hola, quiero encargar el modelo "${titulo}" (${clp(precio)}) para mi evento.`);
+---
+
+<main
+  style="font-family: 'Space Grotesk', var(--font-sans);"
+  class="min-h-screen bg-[#08080a] text-[#f5efe4] antialiased"
+>
+  <!-- ACTO 1: MARCO ART DÉCO DOBLE FILETE -->
+  <section class="mx-auto max-w-4xl px-4 pb-16 pt-24 sm:px-8 sm:pt-28">
+    <div class="reveal border border-[#d4b483]/35 p-2">
+      <div class="border border-[#d4b483]/20 bg-[#0e0e12]">
+        <div class="relative aspect-[21/9] w-full overflow-hidden border-b border-[#d4b483]/20">
+          <img src="/visuals/cat-cumple-noche-dorada.webp" alt="Gala Nocturna" class="h-full w-full object-cover opacity-75" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0e0e12] via-transparent to-transparent"></div>
+        </div>
+
+        <div class="px-6 py-10 text-center sm:px-12 sm:py-14">
+          <p class="font-mono text-[11px] uppercase tracking-[0.35em] text-[#d4b483]">Private Club · 30 Años</p>
+          <h1
+            style="font-family: 'Cinzel', Georgia, serif;"
+            class="mt-4 text-[clamp(2.5rem,8vw,4.75rem)] font-normal tracking-[0.08em] text-[#f5efe4]"
+          >
+            MATÍAS · XXX
+          </h1>
+          <p class="mx-auto mt-4 max-w-md text-sm leading-6 text-[#b3aca0]">
+            Cócteles de autor, vinilos en vivo y una noche sin apuros en la terraza privada de Barrio Italia.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-4 border-y border-[#d4b483]/20 py-4 font-mono text-xs text-[#d4b483] num">
+            <span class="capitalize">{fechaTxt}</span>
+            <span>/</span>
+            <span>21:00 HRS</span>
+            <span>/</span>
+            <span>BARRIO ITALIA</span>
+          </div>
+
+          <div data-countdown={fechaISO} class="mx-auto mt-8 grid max-w-md grid-cols-4 gap-2 num">
+            {['d', 'h', 'm', 's'].map((u, i) => (
+              <div class="border border-[#d4b483]/25 bg-[#08080a] py-3">
+                <p data-unit={u} style="font-family: 'Cinzel', Georgia, serif;" class="text-2xl text-[#f5efe4]">--</p>
+                <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-[#a69f93]">{['días', 'hrs', 'min', 'seg'][i]}</p>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <a href="#rsvp-gala" class="inline-flex h-11 items-center justify-center bg-[#d4b483] px-8 text-xs font-semibold uppercase tracking-[0.18em] text-[#08080a] transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[0.98]">
+              Confirmar pase
+            </a>
+            <a href={gcalUrl} target="_blank" rel="noopener" class="inline-flex h-11 items-center justify-center border border-[#d4b483]/40 px-6 text-xs font-medium uppercase tracking-[0.14em] text-[#f5efe4] transition-colors hover:border-[#d4b483]">
+              Calendario
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTO 2: DETALLES GEOMÉTRICOS -->
+  <section class="mx-auto max-w-4xl px-4 pb-16 sm:px-8">
+    <div class="reveal grid gap-4 md:grid-cols-3">
+      <div class="border border-[#d4b483]/22 bg-[#0e0e12] p-6">
+        <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-[#d4b483]">01 · Spot</p>
+        <h2 style="font-family: 'Cinzel', Georgia, serif;" class="mt-3 text-xl">Azotea Casa Italia</h2>
+        <p class="mt-2 text-xs leading-6 text-[#b3aca0]">Av. Italia 1420, Providencia · Acceso por lista.</p>
+        <a href="https://maps.google.com/?q=Barrio+Italia+Santiago" target="_blank" rel="noopener" class="mt-4 inline-block font-mono text-[11px] uppercase tracking-wider text-[#d4b483] underline underline-offset-4">
+          Google Maps →
+        </a>
+      </div>
+
+      <div class="border border-[#d4b483]/22 bg-[#0e0e12] p-6">
+        <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-[#d4b483]">02 · Line-up</p>
+        <ul class="mt-3 space-y-2 text-xs text-[#b3aca0] num">
+          <li><strong class="text-[#f5efe4]">21:00</strong> · Open Bar &amp; Terraza</li>
+          <li><strong class="text-[#f5efe4]">22:30</strong> · Brindis XXX</li>
+          <li><strong class="text-[#f5efe4]">23:15</strong> · DJ Set &amp; Playlist</li>
+        </ul>
+      </div>
+
+      <div class="border border-[#d4b483]/22 bg-[#0e0e12] p-6">
+        <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-[#d4b483]">03 · Dress Code</p>
+        <h2 style="font-family: 'Cinzel', Georgia, serif;" class="mt-3 text-xl">Smart Cocktail</h2>
+        <p class="mt-2 text-xs leading-6 text-[#b3aca0]">Negro, dorado o tonos sobrios. Sin zapatillas deportivas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTO 3: RSVP CON PLAYLIST -->
+  <section id="rsvp-gala" class="mx-auto max-w-xl px-4 pb-20 sm:px-8">
+    <div class="reveal border border-[#d4b483]/30 bg-[#0e0e12] p-7 sm:p-10">
+      <p class="text-center font-mono text-[10px] uppercase tracking-[0.28em] text-[#d4b483]">Guest List</p>
+      <h2 style="font-family: 'Cinzel', Georgia, serif;" class="mt-2 text-center text-3xl tracking-[0.06em]">CONFIRMAR ASISTENCIA</h2>
+
+      <form id="demo-rsvp-form" class="mt-7 space-y-4" data-wa={SITE.whatsapp} data-evento="Gala XXX de Matías">
+        <input name="nombre" type="text" required placeholder="Tu nombre completo" class="h-11 w-full border border-[#d4b483]/25 bg-[#08080a] px-4 text-sm text-[#f5efe4] placeholder:text-[#8f887d] focus:border-[#d4b483] focus:outline-none" />
+        <div class="grid grid-cols-2 gap-3">
+          <select name="asiste" class="h-11 border border-[#d4b483]/25 bg-[#08080a] px-3 text-sm text-[#f5efe4] focus:border-[#d4b483] focus:outline-none">
+            <option value="Sí, confirmo asistencia">Voy seguro</option>
+            <option value="No podré asistir">No alcanzo a ir</option>
+          </select>
+          <select name="cupos" class="h-11 border border-[#d4b483]/25 bg-[#08080a] px-3 text-sm text-[#f5efe4] focus:border-[#d4b483] focus:outline-none">
+            <option value="1">1 pase</option>
+            <option value="2">2 pases</option>
+          </select>
+        </div>
+        <input name="nota" type="text" placeholder="Canción infaltable para la playlist (Spotify)" class="h-11 w-full border border-[#d4b483]/25 bg-[#08080a] px-4 text-sm text-[#f5efe4] placeholder:text-[#8f887d] focus:border-[#d4b483] focus:outline-none" />
+        <button type="submit" class="inline-flex h-11 w-full items-center justify-center bg-[#d4b483] text-xs font-semibold uppercase tracking-[0.18em] text-[#08080a] transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[0.98]">
+          Confirmar por WhatsApp
+        </button>
+      </form>
+
+      <div class="mt-8 flex items-center justify-between border-t border-[#d4b483]/20 pt-4 font-mono text-[11px] text-[#a69f93]">
+        <span>{titulo} · {clp(precio)}</span>
+        <a href={pedirUrl} target="_blank" rel="noopener" class="text-[#d4b483] underline underline-offset-4">Encargar →</a>
+      </div>
+    </div>
+  </section>
+</main>
