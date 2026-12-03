@@ -18,34 +18,34 @@ const year = new Date().getFullYear();
             loading="lazy"
           />
         </a>
-        <p class="mt-4 max-w-sm text-xs leading-5 text-charcoal-600 sm:text-sm sm:leading-6">
+        <p data-i18n="footer.desc" class="mt-4 max-w-sm text-xs leading-5 text-charcoal-600 sm:text-sm sm:leading-6">
           Invitaciones digitales interactivas con sobre 3D, mapa con ubicación exacta y confirmación de asistencia en tiempo real para eventos en Chile, Latinoamérica, España y EE. UU.
         </p>
         <div class="mt-4 inline-flex items-center gap-2 rounded-[6px] border border-charcoal-900/12 bg-paper-50 px-3 py-1.5 font-mono text-[11px] text-charcoal-700 num">
           <span class="h-1.5 w-1.5 rounded-full bg-gold-400"></span>
-          <span>Entrega garantizada en 48 horas hábiles</span>
+          <span data-i18n="footer.badge">Entrega garantizada en 48 horas hábiles</span>
         </div>
       </div>
 
       <!-- 2. Navegación rápida -->
       <div class="lg:col-span-3">
-        <p class="font-mono text-xs text-charcoal-400">Secciones</p>
+        <p data-i18n="footer.sections" class="font-mono text-xs text-charcoal-400">Secciones</p>
         <ul class="mt-4 space-y-2.5 text-xs text-charcoal-700 sm:text-sm">
           <li>
-            <a href="#catalogo" class="transition-colors hover:text-charcoal-900">Catálogo de diseños</a>
+            <a href="#catalogo" data-i18n="footer.s1" class="transition-colors hover:text-charcoal-900">Catálogo de diseños</a>
           </li>
           <li>
-            <a href="#planes" class="transition-colors hover:text-charcoal-900">Planes y precios</a>
+            <a href="#planes" data-i18n="footer.s2" class="transition-colors hover:text-charcoal-900">Planes y precios</a>
           </li>
           <li>
-            <a href="#faq" class="transition-colors hover:text-charcoal-900">Preguntas frecuentes</a>
+            <a href="#faq" data-i18n="footer.s3" class="transition-colors hover:text-charcoal-900">Preguntas frecuentes</a>
           </li>
         </ul>
       </div>
 
       <!-- 3. Contacto directo (WhatsApp y Correo) -->
       <div class="lg:col-span-4">
-        <p class="font-mono text-xs text-charcoal-400">Contacto directo</p>
+        <p data-i18n="footer.contact" class="font-mono text-xs text-charcoal-400">Contacto directo</p>
         <div class="mt-4 flex flex-col gap-2.5">
           <a
             href={waLink()}
@@ -59,7 +59,7 @@ const year = new Date().getFullYear();
               </svg>
             </span>
             <div class="min-w-0">
-              <p class="text-[11px] text-charcoal-400">WhatsApp de atención</p>
+              <p data-i18n="footer.waLabel" class="text-[11px] text-charcoal-400">WhatsApp de atención</p>
               <p class="truncate font-mono text-xs font-medium text-charcoal-900 num">{SITE.whatsappDisplay}</p>
             </div>
           </a>
@@ -75,7 +75,7 @@ const year = new Date().getFullYear();
               </svg>
             </span>
             <div class="min-w-0">
-              <p class="text-[11px] text-charcoal-400">Correo electrónico</p>
+              <p data-i18n="footer.mailLabel" class="text-[11px] text-charcoal-400">Correo electrónico</p>
               <p class="truncate font-mono text-xs font-medium text-charcoal-900">{SITE.email}</p>
             </div>
           </a>
@@ -85,7 +85,7 @@ const year = new Date().getFullYear();
 
     <!-- Línea inferior de cierre legal -->
     <div class="flex flex-col items-start justify-between gap-2 border-t border-charcoal-900/10 pt-6 text-xs text-charcoal-600 sm:flex-row sm:items-center">
-      <p class="num">© {year} {SITE.nombre} · Todos los derechos reservados.</p>
+      <p class="num">© {year} {SITE.nombre} · <span data-i18n="footer.rights">Todos los derechos reservados.</span></p>
       <p>{SITE.ciudad}</p>
     </div>
   </div>
