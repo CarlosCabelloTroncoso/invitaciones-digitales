@@ -5,8 +5,10 @@ import { SITE } from '@/config';
 interface Props {
   title: string;
   description?: string;
+  theme?: 'dark' | 'light';
 }
-const { title, description = 'Invitación digital' } = Astro.props;
+const { title, description = 'Invitación digital', theme = 'dark' } = Astro.props;
+const isLight = theme === 'light';
 ---
 
 <!doctype html>
@@ -29,27 +31,82 @@ const { title, description = 'Invitación digital' } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
+    <!-- Barra de progreso de lectura GPU-composited (scroll-craft) -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] overflow-hidden bg-transparent"
+    >
+      <div
+        class:list={[
+          'scroll-progress h-full w-full',
+          isLight ? 'bg-charcoal-900/70' : 'bg-gold-300/80',
+        ]}
+      ></div>
+    </div>
+
     <slot />
 
     <a
       href="/#catalogo"
-      class="surface-raised fixed left-[max(0.875rem,env(safe-area-inset-left))] top-[max(0.875rem,env(safe-area-inset-top))] z-50 inline-flex h-9 items-center gap-2 rounded-[8px] px-3 font-mono text-xs text-mist-100 backdrop-blur-md transition-colors hover:bg-ink-600"
+      class:list={[
+        'fixed left-[max(0.875rem,env(safe-area-inset-left))] top-[max(0.875rem,env(safe-area-inset-top))] z-50 inline-flex h-9 items-center gap-2 rounded-full border px-3.5 font-mono text-[11px] backdrop-blur-md transition-[transform,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 active:scale-[0.97]',
+        isLight
+          ? 'border-charcoal-900/14 bg-paper-50/88 text-charcoal-900 shadow-[0_8px_20px_-12px_rgba(18,18,20,0.22)] hover:bg-paper-50'
+          : 'border-mist-100/14 bg-ink-900/80 text-mist-100 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.65)] hover:border-mist-100/28 hover:bg-ink-800',
+      ]}
     >
-      <span>← Catálogo · {SITE.nombre}</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7" />
+      </svg>
+      <span>Catálogo · {SITE.nombre}</span>
     </a>
 
     <script>
-      const io = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add('is-visible');
-              io.unobserve(e.target);
+      const reveals = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+      const revealInViewport = () => {
+        const vh = window.innerHeight || 800;
+        for (const el of reveals) {
+          if (el.classList.contains('is-visible')) continue;
+          if (el.getBoundingClientRect().top < vh * 0.96) {
+            el.classList.add('is-visible');
+          }
+        }
+      };
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
             }
-          }),
-        { threshold: 0.08 }
+          },
+          { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+        );
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      let rafId = 0;
+      const updateScroll = () => {
+        rafId = 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
+        revealInViewport();
+      };
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!rafId) rafId = requestAnimationFrame(updateScroll);
+        },
+        { passive: true }
       );
-      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+      revealInViewport();
+      updateScroll();
 
       document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
         const target = new Date(el.dataset.countdown!).getTime();
