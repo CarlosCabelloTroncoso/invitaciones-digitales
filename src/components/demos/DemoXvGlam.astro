@@ -1,0 +1,148 @@
+---
+import { clp, SITE, waLink } from '@/config';
+
+interface Props {
+  titulo: string;
+  precio: number;
+  fechaISO: string;
+  fechaTxt: string;
+  gcalUrl: string;
+}
+const { titulo, precio, fechaISO, fechaTxt, gcalUrl } = Astro.props;
+const pedirUrl = waLink(`Hola, quiero encargar el modelo "${titulo}" (${clp(precio)}) para mi evento.`);
+---
+
+<main
+  style="font-family: 'DM Sans', var(--font-sans);"
+  class="min-h-screen bg-[#130a18] text-[#f9f0f5] antialiased"
+>
+  <!-- ACTO 1: PORTADA EDITORIAL ALTA COSTURA -->
+  <section class="relative flex min-h-[94svh] items-center justify-center overflow-hidden px-5 py-24">
+    <img
+      src="/visuals/cat-xv-glam.webp"
+      alt="XV Años Terciopelo"
+      class="absolute inset-0 h-full w-full object-cover opacity-35"
+    />
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(45,18,58,0.45)_0%,#130a18_82%)]"></div>
+
+    <!-- Marca de agua XV monumental -->
+    <span
+      aria-hidden="true"
+      style="font-family: 'Bodoni Moda', Georgia, serif;"
+      class="pointer-events-none absolute select-none text-[clamp(11rem,34vw,22rem)] font-normal leading-none text-[#e8a8ca]/[0.07]"
+    >
+      XV
+    </span>
+
+    <div class="reveal relative z-10 mx-auto max-w-xl text-center">
+      <p class="font-mono text-[11px] uppercase tracking-[0.34em] text-[#e8a8ca]">Mis XV Años</p>
+      <h1
+        style="font-family: 'Bodoni Moda', Georgia, serif;"
+        class="mt-4 text-[clamp(3.6rem,11vw,6.8rem)] font-normal italic leading-[0.95] tracking-[-0.02em] text-[#fdf6fa]"
+      >
+        Antonia
+      </h1>
+      <p class="mx-auto mt-5 max-w-sm text-sm leading-6 text-[#d8c1d7]">
+        Una noche de terciopelo, música y brindis para celebrar este nuevo capítulo junto a quienes más quiero.
+      </p>
+
+      <div class="mt-8 inline-flex items-center gap-3 rounded-full border border-[#e8a8ca]/35 bg-[#1d1025]/80 px-5 py-2 font-mono text-[11px] capitalize text-[#f3dce9] backdrop-blur-sm">
+        <span>{fechaTxt}</span>
+        <span class="text-[#e8a8ca]">·</span>
+        <span class="num">20:30 hrs</span>
+      </div>
+
+      <div data-countdown={fechaISO} class="mx-auto mt-9 grid max-w-sm grid-cols-4 gap-3 num">
+        {['d', 'h', 'm', 's'].map((u, i) => (
+          <div class="rounded-xl border border-[#e8a8ca]/25 bg-[#1d1025]/75 py-3 backdrop-blur-sm">
+            <p data-unit={u} style="font-family: 'Bodoni Moda', Georgia, serif;" class="text-2xl text-[#fdf6fa]">--</p>
+            <p class="font-mono text-[9px] uppercase tracking-widest text-[#d8c1d7]">{['días', 'hrs', 'min', 'seg'][i]}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="#rsvp-xv" class="inline-flex h-11 items-center justify-center rounded-full bg-[#e8a8ca] px-7 text-xs font-semibold uppercase tracking-[0.14em] text-[#130a18] transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[0.97]">
+          Confirmar asistencia
+        </a>
+        <a href={gcalUrl} target="_blank" rel="noopener" class="inline-flex h-11 items-center justify-center rounded-full border border-[#e8a8ca]/35 px-6 text-xs font-medium text-[#fdf6fa] transition-colors hover:border-[#e8a8ca]">
+          Agendar fecha
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTO 2: RECEPCIÓN + DRESS CODE CON PALETA -->
+  <section class="border-t border-[#e8a8ca]/15 px-5 py-20 sm:px-8">
+    <div class="mx-auto max-w-3xl grid gap-6 sm:grid-cols-2">
+      <div class="reveal rounded-2xl border border-[#e8a8ca]/22 bg-[#1c0f24] p-7">
+        <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-[#e8a8ca]">Recepción · 20:30 hrs</p>
+        <h2 style="font-family: 'Bodoni Moda', Georgia, serif;" class="mt-3 text-3xl text-[#fdf6fa]">Grand Salón Terciopelo</h2>
+        <p class="mt-2 text-xs leading-6 text-[#d8c1d7]">Hotel Boutique Providencia · Av. Providencia 2450, Santiago.</p>
+        <a href="https://maps.google.com/?q=Providencia+Santiago+Chile" target="_blank" rel="noopener" class="mt-6 inline-flex h-10 items-center justify-center rounded-full border border-[#e8a8ca]/40 px-5 text-xs font-medium text-[#e8a8ca] transition-colors hover:bg-[#e8a8ca] hover:text-[#130a18]">
+          Abrir en Google Maps →
+        </a>
+      </div>
+
+      <div class="reveal rounded-2xl border border-[#e8a8ca]/22 bg-[#1c0f24] p-7">
+        <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-[#e8a8ca]">Dress Code · Gala</p>
+        <h2 style="font-family: 'Bodoni Moda', Georgia, serif;" class="mt-3 text-3xl text-[#fdf6fa]">Noche de etiquetas</h2>
+        <p class="mt-2 text-xs leading-6 text-[#d8c1d7]">Gala nocturna en negro, ciruela, champagne o tonos metálicos.</p>
+        <div class="mt-5 flex items-center gap-2.5">
+          {['#121016', '#3d194d', '#e8a8ca', '#e5cfa6', '#9a8c98'].map((hex) => (
+            <span style={`background:${hex}`} class="h-6 w-6 rounded-full border border-white/25"></span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal mx-auto mt-6 max-w-3xl rounded-2xl border border-[#e8a8ca]/20 bg-[#1c0f24]/70 p-7">
+      <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-[#e8a8ca]">Programa de la noche</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-4">
+        {[
+          ['20:30', 'Alfombra y fotos'],
+          ['21:30', 'Entrada y brindis'],
+          ['22:15', 'Cena de gala'],
+          ['23:30', 'Vals y DJ en vivo'],
+        ].map(([h, t]) => (
+          <div class="border-t border-[#e8a8ca]/25 pt-3">
+            <p class="font-mono text-xs text-[#e8a8ca] num">{h}</p>
+            <p class="mt-1 text-xs text-[#f9f0f5]">{t}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTO 3: RSVP -->
+  <section id="rsvp-xv" class="border-t border-[#e8a8ca]/15 px-5 py-20 sm:px-8">
+    <div class="mx-auto max-w-md text-center">
+      <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8a8ca]">Confirmación</p>
+      <h2 style="font-family: 'Bodoni Moda', Georgia, serif;" class="mt-2 text-4xl italic text-[#fdf6fa]">¿Vienes a celebrar?</h2>
+
+      <form id="demo-rsvp-form" class="reveal mt-8 space-y-4 text-left" data-wa={SITE.whatsapp} data-evento="XV Años de Antonia">
+        <input name="nombre" type="text" required placeholder="Tu nombre completo" class="h-11 w-full rounded-xl border border-[#e8a8ca]/25 bg-[#1c0f24] px-4 text-sm text-[#fdf6fa] placeholder:text-[#d8c1d7]/60 focus:border-[#e8a8ca] focus:outline-none" />
+        <div class="grid grid-cols-2 gap-3">
+          <select name="asiste" class="h-11 rounded-xl border border-[#e8a8ca]/25 bg-[#1c0f24] px-3 text-sm text-[#fdf6fa] focus:border-[#e8a8ca] focus:outline-none">
+            <option value="Sí, confirmo asistencia">Sí, ahí estaré</option>
+            <option value="No podré asistir">No podré ir</option>
+          </select>
+          <select name="cupos" class="h-11 rounded-xl border border-[#e8a8ca]/25 bg-[#1c0f24] px-3 text-sm text-[#fdf6fa] focus:border-[#e8a8ca] focus:outline-none">
+            <option value="1">1 persona</option>
+            <option value="2">2 personas</option>
+            <option value="3">3 personas</option>
+          </select>
+        </div>
+        <input name="nota" type="text" placeholder="Canción infaltable o mensaje (opcional)" class="h-11 w-full rounded-xl border border-[#e8a8ca]/25 bg-[#1c0f24] px-4 text-sm text-[#fdf6fa] placeholder:text-[#d8c1d7]/60 focus:border-[#e8a8ca] focus:outline-none" />
+        <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#e8a8ca] text-xs font-semibold uppercase tracking-[0.14em] text-[#130a18] transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[0.98]">
+          Confirmar por WhatsApp
+        </button>
+      </form>
+
+      <div class="reveal mt-10 flex items-center justify-between border-t border-[#e8a8ca]/18 pt-5 font-mono text-[11px] text-[#d8c1d7]">
+        <span>{titulo} · {clp(precio)}</span>
+        <a href={pedirUrl} target="_blank" rel="noopener" class="text-[#e8a8ca] underline underline-offset-4">Encargar →</a>
+      </div>
+    </div>
+  </section>
+</main>
