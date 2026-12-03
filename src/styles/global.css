@@ -15,11 +15,11 @@
   --color-ink-600: #24242b;
   --color-ink-500: #32323b;
 
-  /* Tintas editoriales sobre blanco (contraste >= 4.5:1) */
+  /* Tintas editoriales sobre blanco (contraste >= 4.5:1 AA en todos los tamaños) */
   --color-charcoal-900: #121214;
   --color-charcoal-700: #3c3a35;
   --color-charcoal-600: #57534c;
-  --color-charcoal-400: #7a756c;
+  --color-charcoal-400: #68635b;
 
   /* Alias mist para demos oscuras */
   --color-mist-100: #efe9de;
@@ -87,14 +87,14 @@
     font-size: clamp(2rem, 4.5vw, 3rem);
   }
 
-  /* Botones táctiles con elevación real y foco accesible */
+  /* Botones táctiles con elevación real, curva ease-out y propiedades explícitas GPU */
   .btn-primary {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[9px] bg-charcoal-900 px-5 text-sm font-medium text-paper-50 transition-all duration-150 hover:bg-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-100 active:scale-[0.98];
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[9px] bg-charcoal-900 px-5 text-sm font-medium text-paper-50 transition-[transform,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-100 active:scale-[0.97];
     box-shadow: 0 8px 20px -10px rgba(18, 18, 20, 0.38);
     touch-action: manipulation;
   }
   .btn-ghost {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[9px] border border-charcoal-900/14 bg-paper-50 px-5 text-sm font-medium text-charcoal-900 transition-all duration-150 hover:border-charcoal-900/30 hover:bg-paper-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-100 active:scale-[0.98];
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[9px] border border-charcoal-900/14 bg-paper-50 px-5 text-sm font-medium text-charcoal-900 transition-[transform,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-charcoal-900/30 hover:bg-paper-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-100 active:scale-[0.97];
     touch-action: manipulation;
   }
 
@@ -154,12 +154,21 @@
 
 .reveal {
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1) var(--reveal-delay, 0ms),
+    transform 0.5s cubic-bezier(0.23, 1, 0.32, 1) var(--reveal-delay, 0ms);
 }
 .reveal.is-visible {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Barra de progreso de lectura GPU-composited (scroll-craft) */
+.scroll-progress {
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+  will-change: transform;
 }
 
 /* Aceleración de secciones fuera de pantalla y modales nativos sin librería JS pesada */
@@ -175,21 +184,24 @@
   to { opacity: 1; }
 }
 @keyframes modalSlideIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 .modal-fade {
-  animation: modalFadeIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: modalFadeIn 0.18s cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 .modal-panel {
-  animation: modalSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: modalSlideIn 0.24s cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  .card-3d {
+  .card-3d,
+  .modal-fade,
+  .modal-panel {
     opacity: 1;
     transform: none !important;
-    transition: none;
+    transition: none !important;
+    animation: none !important;
   }
   html {
     scroll-behavior: auto;
