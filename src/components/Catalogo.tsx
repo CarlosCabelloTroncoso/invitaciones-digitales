@@ -13,19 +13,36 @@ export type Item = {
   imagen?: string;
 };
 
-const EVENTOS: Record<string, string> = {
-  todos: 'Todos',
-  boda: 'Bodas',
-  infantil: 'Infantiles',
-  xv: 'XV años',
-  'baby-shower': 'Baby shower',
-  cumpleanos: 'Cumpleaños',
+const EVENTOS: Record<'es' | 'en', Record<string, string>> = {
+  es: {
+    todos: 'Todos',
+    boda: 'Bodas',
+    infantil: 'Infantiles',
+    xv: 'XV años',
+    'baby-shower': 'Baby shower',
+    cumpleanos: 'Cumpleaños',
+  },
+  en: {
+    todos: 'All',
+    boda: 'Weddings',
+    infantil: 'Kids',
+    xv: 'Quinceañera',
+    'baby-shower': 'Baby shower',
+    cumpleanos: 'Birthdays',
+  },
 };
 
-const PLANES: Record<string, string> = {
-  basica: 'Básica',
-  personalizada: 'Personalizada',
-  premium: 'Premium',
+const PLANES: Record<'es' | 'en', Record<string, string>> = {
+  es: {
+    basica: 'Básica',
+    personalizada: 'Personalizada',
+    premium: 'Premium',
+  },
+  en: {
+    basica: 'Basic',
+    personalizada: 'Custom',
+    premium: 'Premium',
+  },
 };
 
 const USD_MAP: Record<number, number> = {
@@ -55,20 +72,31 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
   const [index, setIndex] = useState(0);
   const [activo, setActivo] = useState<Item | null>(null);
   const [currency, setCurrency] = useState<'CLP' | 'USD'>('CLP');
+  const [lang, setLang] = useState<'es' | 'en'>('es');
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const read = () => {
       const c = document.documentElement.dataset.currency;
       if (c === 'USD' || c === 'CLP') setCurrency(c);
+      const l = document.documentElement.dataset.lang;
+      if (l === 'es' || l === 'en') setLang(l);
     };
     read();
-    const onChange = (e: Event) => {
+    const onCur = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (detail === 'USD' || detail === 'CLP') setCurrency(detail);
     };
-    window.addEventListener('currencychange', onChange);
-    return () => window.removeEventListener('currencychange', onChange);
+    const onLang = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail === 'es' || detail === 'en') setLang(detail);
+    };
+    window.addEventListener('currencychange', onCur);
+    window.addEventListener('langchange', onLang);
+    return () => {
+      window.removeEventListener('currencychange', onCur);
+      window.removeEventListener('langchange', onLang);
+    };
   }, []);
 
   const eventosDisponibles = useMemo(
@@ -156,7 +184,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
                     : 'border-charcoal-900/12 bg-paper-50 text-charcoal-600 hover:border-charcoal-900/25 hover:text-charcoal-900'
                 }`}
               >
-                {EVENTOS[e] ?? e}
+                {EVENTOS[lang][e] ?? e}
               </button>
             );
           })}
@@ -236,11 +264,11 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
                   )}
                   <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
                     <span className="truncate rounded-[6px] border border-charcoal-900/12 bg-paper-50/92 px-2.5 py-1 font-mono text-[10px] text-charcoal-700 backdrop-blur-xs sm:text-[11px]">
-                      {EVENTOS[item.evento] ?? item.evento} · {PLANES[item.plan]}
+                      {EVENTOS[lang][item.evento] ?? item.evento} · {PLANES[lang][item.plan]}
                     </span>
                     {item.destacado && (
                       <span className="shrink-0 rounded-[6px] border border-gold-400/45 bg-paper-50/95 px-2.5 py-1 font-mono text-[10px] text-gold-600 backdrop-blur-xs sm:text-[11px]">
-                        Destacada
+                        {lang === 'en' ? 'Featured' : 'Destacada'}
                       </span>
                     )}
                   </div>
@@ -264,7 +292,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
                   rel="noopener"
                   className="btn-ghost h-9 px-2.5 text-xs sm:px-3"
                 >
-                  <span>Ver demo</span>
+                  <span>{lang === 'en' ? 'Live demo' : 'Ver demo'}</span>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="shrink-0" aria-hidden="true">
                     <path d="M7 17 17 7M9 7h8v8" />
                   </svg>
@@ -276,7 +304,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
                   className="btn-primary h-9 px-2.5 text-xs sm:px-3"
                 >
                   <WaIcon />
-                  <span>La quiero</span>
+                  <span>{lang === 'en' ? 'Order now' : 'La quiero'}</span>
                 </a>
               </div>
             </article>
@@ -336,7 +364,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
             <div className="flex flex-col justify-between p-4 sm:p-5">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-gold-600">Plan {PLANES[activo.plan]}</span>
+                  <span className="font-mono text-xs text-gold-600">{lang === 'en' ? `Plan ${PLANES.en[activo.plan]}` : `Plan ${PLANES.es[activo.plan]}`}</span>
                   <button
                     onClick={() => setActivo(null)}
                     className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-charcoal-900/12 bg-paper-100 text-charcoal-700 hover:bg-paper-200"
@@ -360,11 +388,11 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
                 <span className="font-mono text-xl font-medium text-charcoal-900 num">{formatMoneda(activo.precio, currency)}</span>
                 <div className="flex gap-2">
                   <a href={`/demos/${activo.slug}/`} target="_blank" rel="noopener" className="btn-ghost h-9 px-3 text-xs">
-                    Ver demo
+                    {lang === 'en' ? 'Live demo' : 'Ver demo'}
                   </a>
                   <a href={wa(activo)} target="_blank" rel="noopener" className="btn-primary h-9 px-3.5 text-xs">
                     <WaIcon />
-                    <span>Pedir</span>
+                    <span>{lang === 'en' ? 'Order' : 'Pedir'}</span>
                   </a>
                 </div>
               </div>
