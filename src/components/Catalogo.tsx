@@ -60,7 +60,9 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
   const [activo, setActivo] = useState<Item | null>(null);
   const [currency, setCurrency] = useState<Currency>('CLP');
   const [lang, setLang] = useState<'es' | 'en'>('es');
+  const [dragging, setDragging] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
+  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
 
   useEffect(() => {
     const read = () => {
@@ -143,6 +145,31 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
     setIndex(closest);
   };
 
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = trackRef.current;
+    if (!el) return;
+    dragState.current = { active: true, startX: e.pageX, scrollLeft: el.scrollLeft, moved: false };
+    setDragging(true);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragState.current.active) return;
+    const el = trackRef.current;
+    if (!el) return;
+    const dx = e.pageX - dragState.current.startX;
+    if (Math.abs(dx) > 5) dragState.current.moved = true;
+    el.scrollLeft = dragState.current.scrollLeft - dx * 1.15;
+  };
+
+  const endDrag = () => {
+    if (!dragState.current.active) return;
+    dragState.current.active = false;
+    setDragging(false);
+  };
+
+  const progressPct = filtrados.length > 1 ? ((index + 1) / filtrados.length) * 100 : 100;
+
   const wa = (i: Item) =>
     `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola, quiero encargar el diseño "${i.titulo}" (${formatMoneda(i.precio, currency)})`)}`;
 
@@ -177,7 +204,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
           })}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           <span className="font-mono text-xs text-charcoal-400 num">
             {String(index + 1).padStart(2, '0')} / {String(filtrados.length).padStart(2, '0')}
           </span>
@@ -187,7 +214,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
               onClick={() => scrollToSlide(index - 1)}
               disabled={index <= 0}
               aria-label="Anterior"
-              className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-charcoal-900/14 bg-paper-50 text-charcoal-900 transition-colors hover:bg-paper-200 disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-charcoal-900/14 bg-paper-50 text-charcoal-900 transition-[transform,background-color,border-color] duration-200 hover:border-charcoal-900/30 hover:bg-paper-200 active:scale-95 disabled:opacity-30"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M15 18l-6-6 6-6" />
@@ -198,7 +225,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
               onClick={() => scrollToSlide(index + 1)}
               disabled={index >= filtrados.length - 1}
               aria-label="Siguiente"
-              className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-charcoal-900/14 bg-paper-50 text-charcoal-900 transition-colors hover:bg-paper-200 disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-charcoal-900/14 bg-paper-50 text-charcoal-900 transition-[transform,background-color,border-color] duration-200 hover:border-charcoal-900/30 hover:bg-paper-200 active:scale-95 disabled:opacity-30"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M9 18l6-6-6-6" />
@@ -208,112 +235,144 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
         </div>
       </div>
 
-      {/* Carrusel limpio estilo galería blanca */}
-      <div
-        ref={trackRef}
-        onScroll={handleScroll}
-        className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 pt-1 sm:gap-5"
-      >
-        {filtrados.map((item) => {
-          const cutout = isCutout(item.imagen);
-          const [bgColor] = item.colores;
-          return (
-            <article
-              key={item.slug}
-              className="sheet group relative flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col justify-between overflow-hidden transition-colors duration-200 hover:border-charcoal-900/24 sm:w-[310px] sm:max-w-none md:w-[330px] lg:w-[360px]"
-            >
-              <button
-                type="button"
-                onClick={() => setActivo(item)}
-                className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-900"
-                aria-label={`Ver detalles de ${item.titulo}`}
+      {/* Carrusel editorial con arrastre fluido, formato retrato 4:5 y desvanecido lateral */}
+      <div className="relative mt-7">
+        <div
+          ref={trackRef}
+          onScroll={handleScroll}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerLeave={endDrag}
+          className={`no-scrollbar flex gap-5 overflow-x-auto pb-5 pt-1 sm:gap-6 ${
+            dragging ? 'cursor-grabbing select-none' : 'snap-x snap-mandatory cursor-grab'
+          }`}
+        >
+          {filtrados.map((item) => {
+            const cutout = isCutout(item.imagen);
+            const [bgColor] = item.colores;
+            return (
+              <article
+                key={item.slug}
+                className="group relative flex w-[80vw] max-w-[310px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[18px] border border-charcoal-900/10 bg-paper-50 shadow-[0_18px_42px_-26px_rgba(18,18,20,0.18)] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:border-charcoal-900/22 hover:shadow-[0_26px_54px_-24px_rgba(18,18,20,0.24)] sm:w-[300px] sm:max-w-none md:w-[320px] lg:w-[340px]"
               >
-                <div
-                  style={
-                    cutout
-                      ? { background: `radial-gradient(circle at 50% 45%, ${bgColor}18 0%, #f4f1ea 85%)` }
-                      : undefined
-                  }
-                  className="relative aspect-[4/3] w-full overflow-hidden border-b border-charcoal-900/8 bg-paper-200"
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!dragState.current.moved) setActivo(item);
+                  }}
+                  className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-900"
+                  aria-label={`Ver detalles de ${item.titulo}`}
                 >
-                  {item.imagen && (
-                    <img
-                      src={item.imagen}
-                      alt={item.titulo}
-                      loading="lazy"
-                      decoding="async"
-                      width="480"
-                      height="360"
-                      className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.03] ${
-                        cutout ? 'object-contain p-5 drop-shadow-[0_12px_20px_rgba(18,18,20,0.18)]' : 'object-cover'
-                      }`}
-                    />
-                  )}
-                  <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                    <span className="truncate rounded-[6px] border border-charcoal-900/12 bg-paper-50/92 px-2.5 py-1 font-mono text-[10px] text-charcoal-700 backdrop-blur-xs sm:text-[11px]">
-                      {EVENTOS[lang][item.evento] ?? item.evento} · {PLANES[lang][item.plan]}
-                    </span>
-                    {item.destacado && (
-                      <span className="shrink-0 rounded-[6px] border border-gold-400/45 bg-paper-50/95 px-2.5 py-1 font-mono text-[10px] text-gold-600 backdrop-blur-xs sm:text-[11px]">
-                        {lang === 'en' ? 'Featured' : 'Destacada'}
-                      </span>
+                  <div
+                    style={
+                      cutout
+                        ? { background: `radial-gradient(circle at 50% 45%, ${bgColor}18 0%, #f4f1ea 85%)` }
+                        : undefined
+                    }
+                    className="relative aspect-[4/5] w-full overflow-hidden border-b border-charcoal-900/8 bg-paper-200"
+                  >
+                    {item.imagen && (
+                      <img
+                        src={item.imagen}
+                        alt={item.titulo}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        width="480"
+                        height="600"
+                        className={`h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04] ${
+                          cutout ? 'object-contain p-6 drop-shadow-[0_14px_24px_rgba(18,18,20,0.18)]' : 'object-cover'
+                        }`}
+                      />
                     )}
-                  </div>
-                </div>
 
-                <div className="px-4 pt-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="truncate font-display text-2xl leading-tight text-charcoal-900">{item.titulo}</h3>
-                    <span className="shrink-0 font-mono text-base font-medium text-indigo-900 num">
-                      {formatMoneda(item.precio, currency)}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-charcoal-600">{item.descripcion}</p>
-                </div>
-              </button>
+                    {/* Etiquetas superiores + muestras de color */}
+                    <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
+                      <span className="truncate rounded-full border border-charcoal-900/10 bg-paper-50/92 px-3 py-1 text-[10px] font-medium text-charcoal-700 backdrop-blur-md sm:text-[11px]">
+                        {EVENTOS[lang][item.evento] ?? item.evento} · {PLANES[lang][item.plan]}
+                      </span>
+                      {item.destacado && (
+                        <span className="shrink-0 rounded-full border border-gold-400/50 bg-paper-50/95 px-2.5 py-1 text-[10px] font-medium text-gold-600 backdrop-blur-md sm:text-[11px]">
+                          {lang === 'en' ? 'Featured' : 'Destacada'}
+                        </span>
+                      )}
+                    </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-2 px-4 pb-4">
-                <a
-                  href={`/demos/${item.slug}/`}
-                  target="_blank"
-                  rel="noopener"
-                  className="btn-ghost h-9 px-2.5 text-xs sm:px-3"
-                >
-                  <span>{lang === 'en' ? 'Live demo' : 'Ver demo'}</span>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="shrink-0" aria-hidden="true">
-                    <path d="M7 17 17 7M9 7h8v8" />
-                  </svg>
-                </a>
-                <a
-                  href={wa(item)}
-                  target="_blank"
-                  rel="noopener"
-                  className="btn-primary h-9 px-2.5 text-xs sm:px-3"
-                >
-                  <WaIcon />
-                  <span>{lang === 'en' ? 'Order now' : 'La quiero'}</span>
-                </a>
-              </div>
-            </article>
-          );
-        })}
+                    {/* Pill discreta de vista rápida en hover */}
+                    <div className="pointer-events-none absolute inset-x-3.5 bottom-3.5 flex items-center justify-between">
+                      <div className="flex items-center -space-x-1" aria-hidden="true">
+                        {item.colores.slice(0, 2).map((hex) => (
+                          <span
+                            key={hex}
+                            style={{ backgroundColor: hex }}
+                            className="h-4 w-4 rounded-full border border-paper-50 shadow-xs"
+                          />
+                        ))}
+                      </div>
+                      <span className="translate-y-1 rounded-full bg-charcoal-900/85 px-3 py-1 text-[11px] font-medium text-paper-50 opacity-0 backdrop-blur-md transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:opacity-100">
+                        {lang === 'en' ? 'Quick view' : 'Vista rápida'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="px-4.5 pt-4">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="truncate font-display text-2xl font-medium leading-tight text-charcoal-900">{item.titulo}</h3>
+                      <span className="shrink-0 text-sm font-semibold text-indigo-900 num">
+                        {formatMoneda(item.precio, currency)}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-charcoal-600">{item.descripcion}</p>
+                  </div>
+                </button>
+
+                <div className="mt-4 grid grid-cols-2 gap-2 px-4.5 pb-4.5">
+                  <a
+                    href={`/demos/${item.slug}/`}
+                    target="_blank"
+                    rel="noopener"
+                    className="btn-ghost h-9.5 px-2.5 text-xs sm:px-3"
+                  >
+                    <span>{lang === 'en' ? 'Live demo' : 'Ver demo'}</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="shrink-0" aria-hidden="true">
+                      <path d="M7 17 17 7M9 7h8v8" />
+                    </svg>
+                  </a>
+                  <a
+                    href={wa(item)}
+                    target="_blank"
+                    rel="noopener"
+                    className="btn-primary h-9.5 px-2.5 text-xs sm:px-3"
+                  >
+                    <WaIcon />
+                    <span>{lang === 'en' ? 'Order now' : 'La quiero'}</span>
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Desvanecido sutil en borde derecho (solo escritorio) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-12 bg-gradient-to-l from-paper-100 to-transparent lg:block"
+        />
       </div>
 
-      {/* Indicadores minimalistas */}
+      {/* Barra de progreso editorial continua */}
       {filtrados.length > 1 && (
-        <div className="mt-2 flex items-center justify-center gap-1.5" role="tablist" aria-label="Posición del carrusel">
-          {filtrados.map((item, i) => (
-            <button
-              key={item.slug}
-              type="button"
-              onClick={() => scrollToSlide(i)}
-              aria-label={`Ir a ${item.titulo}`}
-              aria-selected={i === index}
-              className={`h-1.5 rounded-full transition-[width,background-color] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-2 ${
-                i === index ? 'w-6 bg-indigo-900' : 'w-1.5 bg-charcoal-900/18 hover:bg-charcoal-900/35'
-              }`}
+        <div className="mt-2 flex items-center gap-3">
+          <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-charcoal-900/10">
+            <div
+              style={{ width: `${progressPct}%` }}
+              className="h-full rounded-full bg-charcoal-900 transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
             />
-          ))}
+          </div>
+          <span className="font-mono text-[11px] text-charcoal-400 num">
+            {lang === 'en' ? 'Drag or use arrows' : 'Desliza o usa las flechas'}
+          </span>
         </div>
       )}
 
