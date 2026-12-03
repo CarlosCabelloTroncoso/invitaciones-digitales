@@ -6,8 +6,9 @@ interface Props {
   title: string;
   description?: string;
   theme?: 'dark' | 'light';
+  fontsUrl?: string;
 }
-const { title, description = 'Invitación digital', theme = 'dark' } = Astro.props;
+const { title, description = 'Invitación digital', theme = 'dark', fontsUrl } = Astro.props;
 const isLight = theme === 'light';
 ---
 
@@ -28,6 +29,7 @@ const isLight = theme === 'light';
       href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    {fontsUrl && <link href={fontsUrl} rel="stylesheet" />}
     <title>{title}</title>
   </head>
   <body>
