@@ -1,30 +1,68 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-const faqs = [
-  {
-    q: '¿Cómo funciona el pedido y cuánto demora?',
-    a: 'Eliges un diseño, nos envías los datos de tu evento por WhatsApp y en 48 horas hábiles te entregamos el link listo para compartir.',
-  },
-  {
-    q: '¿Cuál es la diferencia entre link general y boda con control de cupos?',
-    a: 'El link general es un mismo enlace que reenvías sin límite a todos. En la boda con control de cupos cada familia recibe un pase personalizado con su nombre y cupos exactos asignados, y sus respuestas quedan anotadas en tu planilla.',
-  },
-  {
-    q: '¿Qué pasa si cambia la hora o el lugar después de enviarla?',
-    a: 'Actualizamos el dato en la página y el link sigue siendo el mismo, así que todos tus invitados ven la información corregida sin reenviar nada.',
-  },
-  {
-    q: '¿Incluye mapa y confirmación por WhatsApp?',
-    a: 'Sí, todos los planes incluyen mapa con ubicación exacta para llegar directo y botón de confirmación de asistencia.',
-  },
-  {
-    q: '¿Cómo se paga desde Chile o desde el extranjero?',
-    a: 'En Chile aceptamos transferencia bancaria y link de pago en pesos chilenos. Desde México, Colombia, Perú, España, EE. UU. y otros países puedes pagar de forma segura en dólares vía PayPal o tarjeta internacional.',
-  },
-];
+const FAQS_BY_LANG = {
+  es: [
+    {
+      q: '¿Cómo funciona el pedido y cuánto demora?',
+      a: 'Eliges un diseño, nos envías los datos de tu evento por WhatsApp y en 48 horas hábiles te entregamos el link listo para compartir.',
+    },
+    {
+      q: '¿Cuál es la diferencia entre link general y boda con control de cupos?',
+      a: 'El link general es un mismo enlace que reenvías sin límite a todos. En la boda con control de cupos cada familia recibe un pase personalizado con su nombre y cupos exactos asignados, y sus respuestas quedan anotadas en tu planilla.',
+    },
+    {
+      q: '¿Qué pasa si cambia la hora o el lugar después de enviarla?',
+      a: 'Actualizamos el dato en la página y el link sigue siendo el mismo, así que todos tus invitados ven la información corregida sin reenviar nada.',
+    },
+    {
+      q: '¿Incluye mapa y confirmación por WhatsApp?',
+      a: 'Sí, todos los planes incluyen mapa con ubicación exacta para llegar directo y botón de confirmación de asistencia.',
+    },
+    {
+      q: '¿Cómo se paga desde Chile o desde el extranjero?',
+      a: 'En Chile aceptamos transferencia bancaria y link de pago en pesos chilenos. Desde México, Colombia, Perú, España, EE. UU. y otros países puedes pagar de forma segura en dólares vía PayPal o tarjeta internacional.',
+    },
+  ],
+  en: [
+    {
+      q: 'How does ordering work and how long does it take?',
+      a: 'Choose a design, send us your event details via WhatsApp, and within 48 business hours we deliver your ready-to-share link.',
+    },
+    {
+      q: 'What is the difference between a general link and personalized guest passes?',
+      a: 'A general link is one URL you can forward to everyone. With personalized guest passes, each family receives their own link with their name and exact seat count, and RSVPs sync automatically to your spreadsheet.',
+    },
+    {
+      q: 'What if the time or venue changes after I send it?',
+      a: 'We update the page and the link stays the same, so all your guests see the updated details without resending anything.',
+    },
+    {
+      q: 'Does it include a map and WhatsApp RSVP?',
+      a: 'Yes, every plan includes an exact location map and one-tap RSVP confirmation.',
+    },
+    {
+      q: 'How can I pay from abroad?',
+      a: 'International clients (US, Mexico, Spain, Colombia, Peru, etc.) can pay securely in USD via PayPal or international credit/debit card. In Chile we also accept local bank transfer.',
+    },
+  ],
+};
 
 export default function FAQ() {
   const [abierto, setAbierto] = useState<number | null>(0);
+  const [lang, setLang] = useState<'es' | 'en'>('es');
+
+  useEffect(() => {
+    const l = document.documentElement.dataset.lang;
+    if (l === 'es' || l === 'en') setLang(l);
+    const onLang = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail === 'es' || detail === 'en') setLang(detail);
+    };
+    window.addEventListener('langchange', onLang);
+    return () => window.removeEventListener('langchange', onLang);
+  }, []);
+
+  const faqs = FAQS_BY_LANG[lang];
 
   return (
     <div className="divide-y divide-charcoal-900/10 border-y border-charcoal-900/10">
