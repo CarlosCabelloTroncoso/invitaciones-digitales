@@ -7,7 +7,7 @@ const faqs = [
   },
   {
     q: '¿Cuál es la diferencia entre link general y boda con control de cupos?',
-    a: 'El link general (desde $9.990) es un mismo enlace que reenvías sin límite a todos. En la boda con control de cupos (desde $29.990) cada familia recibe un link con su nombre y cupos exactos asignados, y sus respuestas quedan anotadas en tu planilla.',
+    a: 'El link general es un mismo enlace que reenvías sin límite a todos. En la boda con control de cupos cada familia recibe un pase personalizado con su nombre y cupos exactos asignados, y sus respuestas quedan anotadas en tu planilla.',
   },
   {
     q: '¿Qué pasa si cambia la hora o el lugar después de enviarla?',
@@ -18,8 +18,8 @@ const faqs = [
     a: 'Sí, todos los planes incluyen mapa con ubicación exacta para llegar directo y botón de confirmación de asistencia.',
   },
   {
-    q: '¿Cómo se paga?',
-    a: 'Por transferencia bancaria o tarjeta mediante link de pago en pesos chilenos.',
+    q: '¿Cómo se paga desde Chile o desde el extranjero?',
+    a: 'En Chile aceptamos transferencia bancaria y link de pago en pesos chilenos. Desde México, Colombia, Perú, España, EE. UU. y otros países puedes pagar de forma segura en dólares vía PayPal o tarjeta internacional.',
   },
 ];
 
