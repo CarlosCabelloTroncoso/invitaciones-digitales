@@ -58,7 +58,7 @@ export default function CotizadorBodas({ whatsapp }: { whatsapp: string }) {
               role="radio"
               aria-checked={active}
               onClick={() => setSeleccionado(t.id)}
-              className={`flex flex-col justify-between rounded-[8px] border p-3 text-left transition-colors duration-150 ${
+              className={`flex flex-col justify-between rounded-[8px] border p-3 text-left transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-2 active:scale-[0.98] ${
                 idx === 4 ? 'col-span-2 lg:col-span-1' : ''
               } ${
                 active
