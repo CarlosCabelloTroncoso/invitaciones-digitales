@@ -35,7 +35,7 @@ export default function FAQ() {
             <button
               onClick={() => setAbierto(open ? null : i)}
               aria-expanded={open}
-              className="flex w-full items-center justify-between gap-6 py-4 text-left transition-colors hover:text-charcoal-900"
+              className="flex w-full items-center justify-between gap-6 py-4 text-left transition-colors duration-200 hover:text-charcoal-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-100"
             >
               <span className={`text-sm font-medium transition-colors sm:text-base ${open ? 'text-charcoal-900' : 'text-charcoal-600'}`}>
                 {f.q}
@@ -57,7 +57,7 @@ export default function FAQ() {
             </button>
 
             <div
-              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+              className={`grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
               }`}
             >
