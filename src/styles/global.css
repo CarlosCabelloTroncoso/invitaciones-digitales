@@ -171,13 +171,7 @@
   will-change: transform;
 }
 
-/* Aceleración de secciones fuera de pantalla y modales nativos sin librería JS pesada */
-#planes,
-#faq,
-#contacto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
-}
+/* Modales nativos con animación GPU sin librería JS pesada */
 
 @keyframes modalFadeIn {
   from { opacity: 0; }
