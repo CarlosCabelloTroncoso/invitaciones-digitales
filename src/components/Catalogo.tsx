@@ -122,7 +122,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
                 onClick={() => setEvento(e)}
                 role="tab"
                 aria-selected={active}
-                className={`h-9 shrink-0 rounded-[8px] border px-3.5 text-xs font-medium transition-colors duration-150 ${
+                className={`h-9 shrink-0 rounded-[8px] border px-3.5 text-xs font-medium transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-1 active:scale-[0.97] ${
                   active
                     ? 'border-charcoal-900 bg-charcoal-900 text-paper-50'
                     : 'border-charcoal-900/12 bg-paper-50 text-charcoal-600 hover:border-charcoal-900/25 hover:text-charcoal-900'
@@ -182,7 +182,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
               <button
                 type="button"
                 onClick={() => setActivo(item)}
-                className="block w-full text-left focus:outline-none"
+                className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-900"
                 aria-label={`Ver detalles de ${item.titulo}`}
               >
                 <div
@@ -266,7 +266,7 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
               onClick={() => scrollToSlide(i)}
               aria-label={`Ir a ${item.titulo}`}
               aria-selected={i === index}
-              className={`h-1.5 rounded-full transition-all duration-200 ${
+              className={`h-1.5 rounded-full transition-[width,background-color] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900 focus-visible:ring-offset-2 ${
                 i === index ? 'w-6 bg-indigo-900' : 'w-1.5 bg-charcoal-900/18 hover:bg-charcoal-900/35'
               }`}
             />
