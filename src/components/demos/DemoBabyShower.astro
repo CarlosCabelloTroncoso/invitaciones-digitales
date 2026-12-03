@@ -1,0 +1,119 @@
+---
+import { clp, SITE, waLink } from '@/config';
+
+interface Props {
+  titulo: string;
+  precio: number;
+  fechaISO: string;
+  fechaTxt: string;
+  gcalUrl: string;
+}
+const { titulo, precio, fechaISO, fechaTxt, gcalUrl } = Astro.props;
+const pedirUrl = waLink(`Hola, quiero encargar el modelo "${titulo}" (${clp(precio)}) para mi evento.`);
+---
+
+<main
+  style="font-family: 'Nunito Sans', var(--font-sans);"
+  class="min-h-screen bg-[#f2f6fa] text-[#1b2b38] antialiased"
+>
+  <!-- ACTO 1: PAPELERÍA ORGÁNICA EN LINO Y CIELO -->
+  <section class="mx-auto max-w-3xl px-5 pb-16 pt-24 sm:px-8 sm:pt-28">
+    <div class="reveal rounded-[32px] border border-[#1b2b38]/10 bg-white p-7 text-center shadow-[0_24px_60px_-30px_rgba(27,43,56,0.16)] sm:p-12">
+      <span class="inline-flex items-center gap-2 rounded-full bg-[#e8f1f8] px-4 py-1.5 text-xs font-semibold text-[#3c6e91]">
+        Baby Shower · Edición Lino
+      </span>
+
+      <div class="mx-auto mt-7 h-52 w-44 overflow-hidden rounded-[999px] border-4 border-[#e8f1f8] shadow-sm sm:h-60 sm:w-52">
+        <img src="/visuals/cat-baby-shower-nube.webp" alt="Baby Shower Lino" class="h-full w-full object-cover" />
+      </div>
+
+      <h1
+        style="font-family: 'Fraunces', Georgia, serif;"
+        class="mt-7 text-[clamp(2.4rem,7vw,4rem)] font-normal leading-[1.06] tracking-[-0.02em] text-[#1b2b38]"
+      >
+        Esperando a <em class="italic text-[#43789c]">Lucas</em>
+      </h1>
+      <p class="mx-auto mt-4 max-w-md text-sm leading-6 text-[#506475]">
+        Un pequeño latido ya llena nuestra casa de alegría. Ven a compartir una tarde de té, juegos y mucho cariño antes de su llegada.
+      </p>
+
+      <div class="mt-7 inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl bg-[#f4f8fb] px-5 py-3 text-xs font-medium text-[#1b2b38]">
+        <span class="capitalize">{fechaTxt}</span>
+        <span class="text-[#88a9c2]">·</span>
+        <span class="font-mono num">16:30 hrs</span>
+        <span class="text-[#88a9c2]">·</span>
+        <span>Talca</span>
+      </div>
+
+      <div data-countdown={fechaISO} class="mx-auto mt-7 grid max-w-xs grid-cols-4 gap-2 num">
+        {['d', 'h', 'm', 's'].map((u, i) => (
+          <div class="rounded-2xl bg-[#f4f8fb] py-2.5">
+            <p data-unit={u} style="font-family: 'Fraunces', Georgia, serif;" class="text-xl text-[#1b2b38]">--</p>
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-[#5a7387]">{['días', 'hrs', 'min', 'seg'][i]}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="#rsvp-baby" class="inline-flex h-11 items-center justify-center rounded-full bg-[#3c6e91] px-7 text-xs font-semibold text-white transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[0.97]">
+          Confirmar asistencia
+        </a>
+        <a href={gcalUrl} target="_blank" rel="noopener" class="inline-flex h-11 items-center justify-center rounded-full border border-[#3c6e91]/25 px-6 text-xs font-semibold text-[#3c6e91] transition-colors hover:bg-[#e8f1f8]">
+          Guardar en calendario
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTO 2: ENCUENTRO & SUGERENCIAS -->
+  <section class="mx-auto max-w-3xl px-5 pb-16 sm:px-8">
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="reveal rounded-[28px] border border-[#1b2b38]/10 bg-white p-7">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#43789c]">Dónde nos vemos</p>
+        <h2 style="font-family: 'Fraunces', Georgia, serif;" class="mt-2 text-2xl text-[#1b2b38]">Casa Jardín Las Rastras</h2>
+        <p class="mt-2 text-xs leading-6 text-[#506475]">Av. Las Rastras 1840, Talca · Desde las 16:30 hrs.</p>
+        <a href="https://maps.google.com/?q=Talca+Chile" target="_blank" rel="noopener" class="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-[#e8f1f8] px-5 text-xs font-semibold text-[#2d5876] transition-colors hover:bg-[#d7e8f5]">
+          Abrir en Google Maps →
+        </a>
+      </div>
+
+      <div class="reveal rounded-[28px] border border-[#1b2b38]/10 bg-white p-7">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#43789c]">Sugerencias para Lucas</p>
+        <ul class="mt-3 space-y-2 text-xs leading-5 text-[#506475]">
+          <li>• Pañales talla P o M</li>
+          <li>• Ropita de algodón 3–6 meses</li>
+          <li>• Libros de cuentos con dedicatoria</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTO 3: RSVP -->
+  <section id="rsvp-baby" class="mx-auto max-w-xl px-5 pb-20 sm:px-8">
+    <div class="reveal rounded-[28px] border border-[#1b2b38]/10 bg-white p-7 sm:p-10">
+      <h2 style="font-family: 'Fraunces', Georgia, serif;" class="text-center text-3xl text-[#1b2b38]">¿Nos acompañas?</h2>
+      <form id="demo-rsvp-form" class="mt-6 space-y-4" data-wa={SITE.whatsapp} data-evento="Baby Shower de Lucas">
+        <input name="nombre" type="text" required placeholder="Tu nombre" class="h-11 w-full rounded-2xl border border-[#1b2b38]/15 bg-[#f7fafc] px-4 text-sm focus:border-[#3c6e91] focus:outline-none" />
+        <div class="grid grid-cols-2 gap-3">
+          <select name="asiste" class="h-11 rounded-2xl border border-[#1b2b38]/15 bg-[#f7fafc] px-3 text-sm focus:border-[#3c6e91] focus:outline-none">
+            <option value="Sí, confirmo asistencia">Sí, ahí estaré</option>
+            <option value="No podré asistir">No podré ir</option>
+          </select>
+          <select name="cupos" class="h-11 rounded-2xl border border-[#1b2b38]/15 bg-[#f7fafc] px-3 text-sm focus:border-[#3c6e91] focus:outline-none">
+            <option value="1">1 persona</option>
+            <option value="2">2 personas</option>
+            <option value="3">3 personas</option>
+          </select>
+        </div>
+        <input name="nota" type="text" placeholder="Un mensaje para Lucas (opcional)" class="h-11 w-full rounded-2xl border border-[#1b2b38]/15 bg-[#f7fafc] px-4 text-sm focus:border-[#3c6e91] focus:outline-none" />
+        <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#3c6e91] text-xs font-semibold text-white transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[0.98]">
+          Confirmar por WhatsApp
+        </button>
+      </form>
+      <div class="mt-8 flex items-center justify-between border-t border-[#1b2b38]/10 pt-4 text-xs text-[#506475]">
+        <span>{titulo} · {clp(precio)}</span>
+        <a href={pedirUrl} target="_blank" rel="noopener" class="font-semibold text-[#3c6e91] underline underline-offset-4">Encargar →</a>
+      </div>
+    </div>
+  </section>
+</main>
