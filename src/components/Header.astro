@@ -36,6 +36,30 @@ const links = [
 
     <!-- Acciones a la derecha + botón Hamburguesa en móvil/tablet (< md) -->
     <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+      <!-- Selector de moneda CLP / USD -->
+      <div
+        role="group"
+        aria-label="Seleccionar moneda"
+        class="inline-flex h-9 items-center rounded-[9px] border border-charcoal-900/14 bg-paper-50 p-0.5 font-mono text-[11px]"
+      >
+        <button
+          type="button"
+          data-currency-btn="CLP"
+          aria-pressed="true"
+          class="currency-btn h-full rounded-[7px] px-2 font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900"
+        >
+          CLP
+        </button>
+        <button
+          type="button"
+          data-currency-btn="USD"
+          aria-pressed="false"
+          class="currency-btn h-full rounded-[7px] px-2 font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-900"
+        >
+          USD
+        </button>
+      </div>
+
       <a
         href={waLink()}
         target="_blank"
@@ -172,4 +196,59 @@ const links = [
     }
   }, { passive: true });
   syncHeader();
+
+  // Sistema global de moneda CLP / USD con autodetección de zona horaria
+  const USD_MAP: Record<number, number> = {
+    9990: 12,
+    19990: 22,
+    29990: 32,
+    34990: 38,
+    39990: 42,
+    49990: 52,
+    59990: 62,
+    69990: 72,
+  };
+  const fmtCLP = (n: number) =>
+    new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
+  const fmtPrice = (n: number, cur: string) =>
+    cur === 'USD' ? `$${USD_MAP[n] ?? Math.max(10, Math.round(n / 900))} USD` : fmtCLP(n);
+
+  const detectCurrency = () => {
+    const saved = localStorage.getItem('iw_currency');
+    if (saved === 'CLP' || saved === 'USD') return saved;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return tz === 'America/Santiago' || tz === 'Pacific/Easter' ? 'CLP' : 'USD';
+  };
+
+  const applyCurrency = (cur: string, persist = true) => {
+    if (persist) localStorage.setItem('iw_currency', cur);
+    document.documentElement.dataset.currency = cur;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-currency-btn]').forEach((btn) => {
+      const active = btn.dataset.currencyBtn === cur;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('bg-charcoal-900', active);
+      btn.classList.toggle('text-paper-50', active);
+      btn.classList.toggle('text-charcoal-600', !active);
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-price-clp]').forEach((el) => {
+      const val = Number(el.dataset.priceClp);
+      if (!Number.isNaN(val)) {
+        const suffix = el.dataset.priceSuffix === 'clp' && cur === 'CLP' ? ' CLP' : '';
+        el.textContent = fmtPrice(val, cur) + suffix;
+      }
+    });
+
+    window.dispatchEvent(new CustomEvent('currencychange', { detail: cur }));
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-currency-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.currencyBtn;
+      if (target) applyCurrency(target, true);
+    });
+  });
+
+  applyCurrency(detectCurrency(), false);
 </script>
