@@ -34,10 +34,10 @@
   --color-gold-500: #967237;
   --color-gold-600: #6e5224;
 
-  /* Tipografía de autor */
-  --font-display: "Instrument Serif", Georgia, serif;
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Tipografía de atelier editorial (sin aire dev-tool) */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -83,8 +83,8 @@
   }
 
   .title {
-    @apply font-display font-normal tracking-[-0.025em] leading-[1.06] text-charcoal-900;
-    font-size: clamp(2rem, 4.5vw, 3rem);
+    @apply font-display font-medium tracking-[-0.02em] leading-[1.04] text-charcoal-900;
+    font-size: clamp(2.15rem, 4.8vw, 3.25rem);
   }
 
   /* Botones táctiles con elevación real, curva ease-out y propiedades explícitas GPU */
