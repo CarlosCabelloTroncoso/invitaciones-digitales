@@ -67,7 +67,7 @@
               <div class="hero-env-flap pointer-events-none absolute inset-x-0 top-0 h-[50%] origin-top rounded-t-[14px] border-t border-charcoal-900/16 bg-paper-50 [clip-path:polygon(0_0,100%_0,50%_100%)]"></div>
 
               <!-- 5. Sello lacre latón -->
-              <span class="hero-env-seal absolute left-1/2 top-[52%] flex h-13 w-13 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-gold-500/60 bg-paper-50 font-display text-base font-normal text-gold-600 shadow-[0_8px_18px_-6px_rgba(18,18,20,0.22)] transition-all sm:h-15 sm:w-15 sm:text-lg">
+              <span class="hero-env-seal absolute left-1/2 top-[52%] flex h-13 w-13 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-gold-500/60 bg-paper-50 font-display text-base font-normal text-gold-600 shadow-[0_8px_18px_-6px_rgba(18,18,20,0.22)] transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] sm:h-15 sm:w-15 sm:text-lg">
                 <span class="flex h-10 w-10 items-center justify-center rounded-full border border-gold-400/45 sm:h-11 sm:w-11">
                   S&amp;M
                 </span>
@@ -132,8 +132,26 @@
 
   heroEnv?.addEventListener('click', () => {
     const opened = heroEnv.classList.toggle('is-open');
+    heroEnv.setAttribute('aria-expanded', String(opened));
     if (heroHint) {
       heroHint.textContent = opened ? 'Toca de nuevo para cerrar' : 'Toca el sobre para abrirlo aquí mismo';
     }
   });
+
+  // Inclinación 3D táctil solo en punteros finos y respetando prefers-reduced-motion
+  if (
+    heroEnv &&
+    window.matchMedia('(pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    heroEnv.addEventListener('pointermove', (e) => {
+      const rect = heroEnv.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      heroEnv.style.transform = `rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+    });
+    heroEnv.addEventListener('pointerleave', () => {
+      heroEnv.style.transform = '';
+    });
+  }
 </script>
