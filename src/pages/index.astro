@@ -34,8 +34,8 @@ const items = (await getCollection('invitaciones'))
     <section id="catalogo" class="bg-paper-100 py-16 sm:py-22">
       <div class="container-x">
         <div class="reveal flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <h2 class="title">Elige tu invitación</h2>
-          <p class="text-xs text-charcoal-600 sm:text-sm">Prueba la demo en vivo o pídela directo por WhatsApp</p>
+          <h2 data-i18n="cat.title" class="title">Elige tu invitación</h2>
+          <p data-i18n="cat.sub" class="text-xs text-charcoal-600 sm:text-sm">Prueba la demo en vivo o pídela directo por WhatsApp</p>
         </div>
         <div class="mt-8">
           <Catalogo client:visible items={items} whatsapp={SITE.whatsapp} />
@@ -48,7 +48,7 @@ const items = (await getCollection('invitaciones'))
     <section id="faq" class="border-t border-charcoal-900/10 bg-paper-100 py-16 sm:py-22">
       <div class="container-x grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div class="reveal min-w-0 lg:col-span-4">
-          <h2 class="title">Preguntas frecuentes</h2>
+          <h2 data-i18n="faq.title" class="title">Preguntas frecuentes</h2>
         </div>
         <div class="min-w-0 lg:col-span-8">
           <FAQ client:visible />
