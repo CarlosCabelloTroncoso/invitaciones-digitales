@@ -10,7 +10,7 @@ const links = [
 
 <header
   id="site-header"
-  class="fixed inset-x-0 top-0 z-50 border-b border-charcoal-900/8 bg-paper-100/92 pt-[env(safe-area-inset-top)] backdrop-blur-md"
+  class="fixed inset-x-0 top-0 z-50 border-b border-charcoal-900/8 bg-paper-100/92 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-shadow duration-200"
 >
   <nav class="container-x flex h-16 items-center justify-between gap-3" aria-label="Navegación principal">
     <a href="/" class="flex shrink-0 items-center py-1" aria-label={SITE.nombre}>
@@ -108,6 +108,13 @@ const links = [
       </ul>
     </div>
   </div>
+  <!-- Barra de progreso de lectura GPU-composited (scroll-craft) -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-transparent"
+  >
+    <div id="scroll-progress-bar" class="scroll-progress h-full w-full bg-indigo-900/80"></div>
+  </div>
 </header>
 
 <script>
@@ -149,4 +156,37 @@ const links = [
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeMenu();
   });
+
+  // Elevación sutil del header y scroll-spy de sección activa
+  const header = document.getElementById('site-header');
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('header ul a[data-nav-link]'));
+  const sectionIds = navLinks
+    .map((a) => a.getAttribute('href')?.replace('#', ''))
+    .filter((id): id is string => Boolean(id));
+
+  let ticking = false;
+  const syncHeader = () => {
+    ticking = false;
+    if (header) {
+      header.classList.toggle('shadow-[0_10px_28px_-18px_rgba(18,18,20,0.22)]', window.scrollY > 12);
+    }
+    const offset = window.scrollY + 140;
+    let current = '';
+    for (const id of sectionIds) {
+      const sec = document.getElementById(id);
+      if (sec && sec.offsetTop <= offset) current = id;
+    }
+    for (const link of navLinks) {
+      const active = link.getAttribute('href') === `#${current}`;
+      link.classList.toggle('text-charcoal-900', active);
+      link.classList.toggle('font-semibold', active);
+    }
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(syncHeader);
+    }
+  }, { passive: true });
+  syncHeader();
 </script>
