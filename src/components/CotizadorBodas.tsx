@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatPrice, isCurrency, type Currency } from '@/config';
 
 type Tramo = {
   id: string;
@@ -14,36 +15,25 @@ const TRAMOS: Tramo[] = [
   { id: '250', rango: '151 a 250 invitados', precio: 69990 },
 ];
 
-const USD_MAP: Record<number, number> = {
-  29990: 32,
-  39990: 42,
-  49990: 52,
-  59990: 62,
-  69990: 72,
-};
-
-const formatMoneda = (n: number, cur: 'CLP' | 'USD') =>
-  cur === 'USD'
-    ? `$${USD_MAP[n] ?? Math.max(10, Math.round(n / 900))} USD`
-    : new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
+const formatMoneda = (n: number, cur: Currency) => formatPrice(n, cur);
 
 export default function CotizadorBodas({ whatsapp }: { whatsapp: string }) {
   const [seleccionado, setSeleccionado] = useState<string>('50');
-  const [currency, setCurrency] = useState<'CLP' | 'USD'>('CLP');
+  const [currency, setCurrency] = useState<Currency>('CLP');
   const [lang, setLang] = useState<'es' | 'en'>('es');
   const tramo = TRAMOS.find((t) => t.id === seleccionado) ?? TRAMOS[1];
 
   useEffect(() => {
     const read = () => {
       const c = document.documentElement.dataset.currency;
-      if (c === 'USD' || c === 'CLP') setCurrency(c);
+      if (isCurrency(c)) setCurrency(c);
       const l = document.documentElement.dataset.lang;
       if (l === 'es' || l === 'en') setLang(l);
     };
     read();
     const onCur = (e: Event) => {
       const detail = (e as CustomEvent).detail;
-      if (detail === 'USD' || detail === 'CLP') setCurrency(detail);
+      if (isCurrency(detail)) setCurrency(detail);
     };
     const onLang = (e: Event) => {
       const detail = (e as CustomEvent).detail;
