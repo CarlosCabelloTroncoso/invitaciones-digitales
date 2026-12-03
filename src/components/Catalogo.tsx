@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { formatPrice, isCurrency, type Currency } from '@/config';
 
 export type Item = {
   slug: string;
@@ -45,21 +46,7 @@ const PLANES: Record<'es' | 'en', Record<string, string>> = {
   },
 };
 
-const USD_MAP: Record<number, number> = {
-  9990: 12,
-  19990: 22,
-  29990: 32,
-  34990: 38,
-  39990: 42,
-  49990: 52,
-  59990: 62,
-  69990: 72,
-};
-
-const formatMoneda = (n: number, cur: 'CLP' | 'USD') =>
-  cur === 'USD'
-    ? `$${USD_MAP[n] ?? Math.max(10, Math.round(n / 900))} USD`
-    : new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
+const formatMoneda = (n: number, cur: Currency) => formatPrice(n, cur);
 
 const WaIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden="true">
@@ -71,21 +58,21 @@ export default function Catalogo({ items, whatsapp }: { items: Item[]; whatsapp:
   const [evento, setEvento] = useState('todos');
   const [index, setIndex] = useState(0);
   const [activo, setActivo] = useState<Item | null>(null);
-  const [currency, setCurrency] = useState<'CLP' | 'USD'>('CLP');
+  const [currency, setCurrency] = useState<Currency>('CLP');
   const [lang, setLang] = useState<'es' | 'en'>('es');
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const read = () => {
       const c = document.documentElement.dataset.currency;
-      if (c === 'USD' || c === 'CLP') setCurrency(c);
+      if (isCurrency(c)) setCurrency(c);
       const l = document.documentElement.dataset.lang;
       if (l === 'es' || l === 'en') setLang(l);
     };
     read();
     const onCur = (e: Event) => {
       const detail = (e as CustomEvent).detail;
-      if (detail === 'USD' || detail === 'CLP') setCurrency(detail);
+      if (isCurrency(detail)) setCurrency(detail);
     };
     const onLang = (e: Event) => {
       const detail = (e as CustomEvent).detail;
