@@ -1,5 +1,5 @@
 ---
-import { SITE, waLink } from '@/config';
+import { CURRENCIES, SITE, waLink } from '@/config';
 
 const links = [
   { href: '#catalogo', label: 'Catálogo', key: 'nav.catalogo' },
@@ -83,22 +83,18 @@ const links = [
 
         <div>
           <p class="px-2 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-charcoal-400">Moneda / Currency</p>
-          <button
-            type="button"
-            data-currency-btn="CLP"
-            class="flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-xs text-charcoal-700 transition-colors hover:bg-paper-200/70"
-          >
-            <span>Peso chileno (CLP)</span>
-            <span data-check class="font-mono text-[11px] text-indigo-900 opacity-0">✓</span>
-          </button>
-          <button
-            type="button"
-            data-currency-btn="USD"
-            class="flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-xs text-charcoal-700 transition-colors hover:bg-paper-200/70"
-          >
-            <span>US Dollar (USD)</span>
-            <span data-check class="font-mono text-[11px] text-indigo-900 opacity-0">✓</span>
-          </button>
+          <div class="max-h-52 overflow-y-auto">
+            {CURRENCIES.map((c) => (
+              <button
+                type="button"
+                data-currency-btn={c.code}
+                class="flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-xs text-charcoal-700 transition-colors hover:bg-paper-200/70"
+              >
+                <span>{c.label}</span>
+                <span data-check class="font-mono text-[11px] text-indigo-900 opacity-0">✓</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -239,27 +235,14 @@ const links = [
   }, { passive: true });
   syncHeader();
 
-  // Sistema global de moneda CLP / USD con autodetección de zona horaria
-  const USD_MAP: Record<number, number> = {
-    9990: 12,
-    19990: 22,
-    29990: 32,
-    34990: 38,
-    39990: 42,
-    49990: 52,
-    59990: 62,
-    69990: 72,
-  };
-  const fmtCLP = (n: number) =>
-    new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
-  const fmtPrice = (n: number, cur: string) =>
-    cur === 'USD' ? `$${USD_MAP[n] ?? Math.max(10, Math.round(n / 900))} USD` : fmtCLP(n);
+  // Sistema global de moneda (CLP, USD, MXN, PEN, ARS, COP, BRL, EUR) con autodetección
+  import { detectCurrencyByTimezone, formatPrice, isCurrency, type Currency } from '@/config';
 
-  const detectCurrency = () => {
+  const detectCurrency = (): Currency => {
     const saved = localStorage.getItem('iw_currency');
-    if (saved === 'CLP' || saved === 'USD') return saved;
+    if (isCurrency(saved)) return saved;
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    return tz === 'America/Santiago' || tz === 'Pacific/Easter' ? 'CLP' : 'USD';
+    return detectCurrencyByTimezone(tz);
   };
 
   // Popover minimalista de idioma y moneda
@@ -295,7 +278,7 @@ const links = [
     prefsLabel.textContent = `${l} · ${c}`;
   };
 
-  const applyCurrency = (cur: string, persist = true) => {
+  const applyCurrency = (cur: Currency, persist = true) => {
     if (persist) localStorage.setItem('iw_currency', cur);
     document.documentElement.dataset.currency = cur;
 
@@ -312,7 +295,7 @@ const links = [
       const val = Number(el.dataset.priceClp);
       if (!Number.isNaN(val)) {
         const suffix = el.dataset.priceSuffix === 'clp' && cur === 'CLP' ? ' CLP' : '';
-        el.textContent = fmtPrice(val, cur) + suffix;
+        el.textContent = formatPrice(val, cur) + suffix;
       }
     });
 
@@ -323,7 +306,7 @@ const links = [
   document.querySelectorAll<HTMLButtonElement>('[data-currency-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.currencyBtn;
-      if (target) {
+      if (isCurrency(target)) {
         applyCurrency(target, true);
         closePrefs();
       }
